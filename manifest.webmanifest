@@ -1,8 +1,7 @@
 {
-  "id": "./",
-  "name": "PokeFit \u2014 Dinacharya: food, water and movement",
+  "name": "PokeFit \u2013 Dinacharya: Food, Water and Movement",
   "short_name": "PokeFit",
-  "description": "A personal tracker for food, water and movement.",
+  "description": "A daily tracker for food, water and movement.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -23,7 +22,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512-maskable.png",
+      "src": "./icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

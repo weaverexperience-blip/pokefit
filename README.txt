@@ -1,31 +1,18 @@
-POKEFIT — PWA PACKAGE (VERSION 4)
-=================================
+PokeFit v5 – PWA package
 
-FILES
-- index.html: latest PokeFit application based on the HTML supplied on 31 Dec 2026.
-- manifest.webmanifest: installable web app settings.
+Files:
+- index.html: latest PokeFit app supplied by the user, with generic browser calendar download.
+- manifest.webmanifest: installable PWA metadata.
 - sw.js: basic offline app-shell cache.
-- icons/: app icons for Android and iPhone.
+- icons/: application icons.
 
-UPLOAD TO THE EXISTING GITHUB REPOSITORY
-1. Open https://github.com/weaverexperience-blip/pokefit
-2. Choose Add file > Upload files.
-3. Upload the CONTENTS of this folder (index.html, manifest.webmanifest, sw.js, icons folder).
-   Do not upload the enclosing PokeFit-4-PWA folder.
+Deploy:
+1. Upload the CONTENTS of this folder to the root of the existing GitHub repository.
+2. Replace index.html, manifest.webmanifest and sw.js when prompted.
+3. Upload the complete icons folder.
 4. Commit changes to the main branch.
-5. GitHub Pages should redeploy automatically. Wait a few minutes.
-6. Open https://weaverexperience-blip.github.io/pokefit/ and refresh.
+5. Wait for GitHub Pages to publish, then open https://weaverexperience-blip.github.io/pokefit/
 
-DATA NOTE
-- This version uses a new local storage key (pokefit-v4), so it starts with a blank profile and blank tracking history rather than importing earlier PokeFit browser data.
-- Older data stored under previous keys is not automatically deleted from the device; it is simply not read by this version.
-- Data is local to each browser/device and is not synchronised or backed up.
-- Do not put personal health records or secrets in the public GitHub repository.
-
-REMINDERS
-- The calendar button creates a standard .ics file using browser APIs; there is no Claude dependency.
-- After downloading, open/share the .ics file and add its events to your phone calendar.
-- PWA reminders are calendar events, not background push notifications from PokeFit.
-
-OFFLINE
-- The service worker caches the app shell. First open the app while online to install/update the cache.
+Data:
+This version uses localStorage key pokefit-v5 and does not import older PokeFit data.
+Data remains on each device/browser and is not synchronised.
