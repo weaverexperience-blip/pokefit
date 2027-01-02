@@ -1,11 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b7a62">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="PokeFit">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>Dinacharya: food, water and movement</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <style>
@@ -44,20 +38,30 @@ textarea{font:inherit;width:100%;padding:12px 14px;margin:4px 0 14px;border-radi
 main{position:relative}#cap{position:absolute;top:14px;right:18px;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 8px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);font-size:.95rem;line-height:1}#cap small{font-size:.72rem}
 #guide{position:absolute;z-index:8;top:58px;right:18px;width:250px;padding:14px;border-radius:16px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.88rem}#guide::before{content:"";position:absolute;top:-7px;right:30px;border:8px solid transparent;border-top:0;border-bottom-color:var(--ink)}#guide button{margin-top:10px;padding:6px 16px;border:0;background:var(--acc);color:var(--on);font-size:.82rem}
 [hidden]{display:none!important}
-</style></head><body><main><h1>PokeFit</h1><div id="guide" role="note" hidden><b>This is your fitness score 👆</b><br>Add food, exercise or water and watch it move! Tap the score any time to see your report.<br><button onclick="S.guided=1;draw()">Got it</button></div><button id="cap" hidden onclick="view='day';go('Report')"></button><div id="nudge"></div><div id="view"></div></main><nav id="nav"></nav>
+</style><meta name="theme-color" content="#0b7a62">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head><body><main><h1>PokeFit</h1><div id="guide" role="note" hidden><b>This is your fitness score 👆</b><br>Add food, exercise or water and watch it move! Tap the score any time to see your report.<br><button onclick="S.guided=1;draw()">Got it</button></div><button id="cap" hidden onclick="view='day';go('Report')"></button><div id="nudge"></div><div id="view"></div></main><nav id="nav"></nav>
 <script>
 const $=id=>document.getElementById(id),today=()=>new Date().toLocaleDateString('en-CA');
 let S={p:{},days:{}},tab='Home',counting=false;
 const I={Home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',Food:'<path d="M6 3v7a2 2 0 004 0V3M8 3v18M18 21V3c-3 2-4 6-3 11h3"/>',Exercise:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',Water:'<path d="M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z"/>',Report:'<path d="M4 21V11M12 21V3M20 21v-7"/>',Profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'},ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const MET={Walking:3.5,Running:8,Cycling:6,Swimming:6,Yoga:2.5,'Strength training':5,Dancing:5,Badminton:5.5,Cricket:5,Football:7,'Stair climbing':8,'Household chores':3,Other:4};
 const card=(k,v,m,u,over,btn,fn,q,extra='')=>{const w=excess()[k],st=w?['over','Too much']:!m?['','No target yet']:v<(over?m*.9:m)?['low','Less than goal']:v>(over?m*1.1:m)?['over','More than goal']:['ok',over?'On target':'Goal met'];return `<section><div class="hd">${ic(k)}<h2>${k}</h2><span class="tag ${st[0]}">${st[1]}</span></div><div class="n" style="${st[0]=='over'?'color:#d32f2f':''}">${v} <small>${m?'of '+(over?'~':'')+m+' ':''}${u}</small></div><progress aria-label="${k}" max="${m||1}" value="${m?v:0}"></progress><div class="ask"><span>${q}</span><button class="p" onclick="${fn}">${btn}</button></div>${extra}</section>`};
-
-// PokeFit v5 uses a fresh local storage key; earlier-version data is not imported.
+try{['dina','pokefit'].forEach(k=>localStorage.removeItem(k));S={...S,...JSON.parse(localStorage.getItem('pokefit-v2'))}}catch(e){}
+// Keep the key 'pokefit-v2' in every release so saved data carries over.
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
-function wipe(){S={p:{},days:{}};try{localStorage.removeItem('pokefit-v5')}catch(e){}
+function wipe(){S={p:{},days:{}};try{['pokefit-v2','pokefit','dina'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+wiped=true;sent='';if(ref){const doc=ref;chain=chain.then(()=>doc.delete()).catch(()=>{})}
 $('nudge').innerHTML='';ob='splash';edit='';tab='Home';view='day';wk=0;draw()}
+var ref=null,lastSig='',sent='',chain=Promise.resolve(),wiped=false;
+const isEmpty=()=>!Object.keys(S.p).length&&!Object.keys(S.days).length;
+function push(){if(!ref||isEmpty()||sent===lastSig)return;const doc=ref,state=JSON.stringify(S),sig=lastSig;sent=sig;
+chain=chain.then(()=>doc.set({state})).catch(()=>{if(sent===sig)sent=''})}
 const save=()=>{// keep this week and the 9 before it; older days are deleted
-const t=new Date();t.setDate(t.getDate()-(t.getDay()+6)%7-63);const cut=t.toLocaleDateString('en-CA');Object.keys(S.days||{}).forEach(k=>{if(k<cut)delete S.days[k]});try{if(!Object.keys(S.p).length&&!Object.keys(S.days).length)localStorage.removeItem('pokefit-v5');else localStorage.setItem('pokefit-v5',JSON.stringify(S))}catch(e){}};
+const t=new Date();t.setDate(t.getDate()-(t.getDay()+6)%7-63);const cut=t.toLocaleDateString('en-CA');Object.keys(S.days||{}).forEach(k=>{if(k<cut)delete S.days[k]});
+const {savedAt,...rest}=S,sig=JSON.stringify(rest);if(sig!==lastSig){if(lastSig)S.savedAt=Date.now();lastSig=sig}
+try{if(isEmpty())localStorage.removeItem('pokefit-v2');else localStorage.setItem('pokefit-v2',JSON.stringify(S))}catch(e){}push()};
 const D=()=>S.days[today()]||(S.days[today()]={food:[],ex:[],water:0,steps:0,seen:{}});
 const GROUPS={
 Food:{'Idli (2)':150,'Plain dosa':170,'Masala dosa':350,'Upma, 1 bowl':250,'Poha, 1 bowl':250,'Chapati':100,'Rice, 1 cup cooked':200,'Dal, 1 bowl':150,'Sambar, 1 bowl':130,'Vegetable curry, 1 bowl':180,'Chicken curry, 1 bowl':300,'Curd, 1 bowl':100,'Egg':75,'Salad, 1 serving':250,'Biryani, 1 plate':450,'Bread, 1 slice':80,'Chicken biryani, 1 plate':500,'Vegetable biryani, 1 plate':400,'Paratha':200,'Curd rice, 1 bowl':250,'Paneer curry, 1 bowl':300,'Fish curry, 1 bowl':250},
@@ -88,7 +92,7 @@ return `<div style="font-size:1.35rem;font-weight:800;color:${col}">${head}</div
 let edit='';
 const read=()=>{const p={...S.p};['name','h','w','eth','age','sex','act','aim','steps','myMin','myWater'].forEach(k=>{if($(k))p[k]=$(k).value});return p};
 function saveProfile(){const p=read();if($('h')){const miss=[['name','name'],['h','height'],['w','weight'],['age','age'],['eth','ethnicity'],['sex','sex'],['act','usual day']].filter(([k])=>['h','w','age'].includes(k)?!(p[k]>0):!String(p[k]||'').trim()).map(x=>x[1]);
-if(miss.length){$('err').textContent=`Please fill in your ${miss.join(', ')} to continue.`;return}}const s=sug(p);if(s){if(+p.myMin==s.min)p.myMin='';if(+p.myWater==s.water)p.myWater=''}S.p=p;edit='';if(ob=='form')ob='summary';draw();scrollTo(0,0)}
+if(miss.length){$('err').textContent=`Please fill in your ${miss.join(', ')} to continue.`;return}}const s=sug(p);if(s){if(+p.myMin==s.min)p.myMin='';if(+p.myWater==s.water)p.myWater=''}S.p=p;edit='';if(ob=='form')ob='summary';save();draw();scrollTo(0,0)}
 const stepMin=d=>Math.round((d.steps||0)/100);
 function mins(d){let walk=0,other=0;d.ex.forEach(x=>{if((x.t||x.n)=='Walking')walk+=x.m;else other+=x.m});return other+Math.max(walk,stepMin(d))}
 const logged=d=>d.ex.reduce((a,x)=>a+(x.st?0:x.m),0),allSteps=d=>d.ex.reduce((a,x)=>a+(x.st||0),d.steps||0);
@@ -171,7 +175,7 @@ const head=under?`${Math.max(1,Math.round(min-w))} kg under`:over?`${Math.max(1,
 const rec=under?`Aim to reach at least <b>${min} kg</b>, gently, with regular nourishing meals. A doctor or dietitian can help.`:over?`Aim for <b>${s.lo} to ${s.hi} kg</b>. Start gradually, at about 1 kg a month.`:'Great start! Aim to <b>stay in this zone</b> with regular meals and movement.';
 const tile=(i,v,l)=>`<div style="flex:1;background:var(--card);border-radius:18px;padding:14px 6px;box-shadow:var(--shadow);color:var(--acc)">${ic(i)}<div style="font-size:1.25rem;font-weight:800;color:var(--ink)">${v}</div><small>${l}</small></div>`;
 return `<h2 style="font-size:1.5rem;margin-bottom:4px">${name?name+', here’s':'Here’s'} your plan 🎯</h2><p style="margin:0 0 16px">Your recommended goals</p><section style="text-align:center;border:2px solid ${col}"><small>${under||over?'Your weight is':'You are'}</small><div style="font-size:2rem;font-weight:800;color:${col}">${head}</div><small>You: ${esc(p.w)} kg</small><div role="img" aria-label="Weight gauge: ${head}" style="position:relative;height:12px;margin:18px 0 6px;border-radius:99px;background:linear-gradient(90deg,#f2b04a 0 ${pos(18.5)}%,#2bab85 ${pos(18.5)}% ${pos(lim)}%,#e46a6a ${pos(lim)}%)"><span style="position:absolute;top:-5px;left:${pos(s.bmi)}%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--ink);border:4px solid var(--card)"></span></div><div style="display:flex;justify-content:space-between"><small>Under</small><small>Healthy</small><small>Over</small></div><p>${rec}</p></section><h2>Your daily targets</h2><div style="display:flex;gap:10px;text-align:center;margin-bottom:16px">${tile('Food','~'+target(p),'kcal')}${tile('Exercise',g.min,'minutes')}${tile('Water',g.water,'glasses')}</div><p class="info"><small>Estimates based on BMI, which can mislead for muscular people. Not medical advice. Ask a doctor first if you are pregnant, breastfeeding or have a health condition.</small></p>`}
-const VERSION='1.4'; // raise by 0.1 with each update: 1.9 is followed by 2.0
+const VERSION='1.5'; // raise by 0.1 with each update: 1.9 is followed by 2.0
 let ob='';
 const onboard=()=>ob!='splash'?V.Profile(ob):`<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:180px;height:180px;color:var(--acc)"><circle cx="50" cy="50" r="46" stroke-width="3" opacity=".3"/><circle cx="50" cy="50" r="33" stroke-width="4" opacity=".6"/><circle cx="50" cy="50" r="21" style="fill:currentColor"/><path d="M39 51h6l4-8 5 15 4-7h4" style="stroke:var(--on)" stroke-width="3"/></svg><div class="big">PokeFit</div><p style="font-size:1.15rem;margin:-4px 0 36px">Nudging you to stay fit and healthy!</p><button class="p" style="width:100%" onclick="ob='form';draw()">Get started</button><p><small>Version ${VERSION}</small></p></div>`;
 function draw(){save();document.querySelector('h1').hidden=$('nudge').hidden=$('nav').hidden=!!ob;$('cap').hidden=!!ob;$('guide').hidden=!!ob||tab!='Home'||!!S.guided;if(ob){$('view').innerHTML=onboard();return}{const s=score(),c=s<50?'#d32f2f':s<75?'#d97706':'var(--acc)';$('cap').innerHTML=`<span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;background:conic-gradient(${c} ${s}%,var(--line) 0);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 62%);mask:radial-gradient(closest-side,transparent 60%,#000 62%)"></span><b style="color:${c}">${s}</b><small>score</small>`;$('cap').setAttribute('aria-label',`Today’s fitness score ${s} out of 100. Open report`)}$('view').innerHTML=V[tab]();$('nav').innerHTML=Object.keys(V).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${ic(k)}${k}</button>`).join('');check()}
@@ -210,7 +214,7 @@ function setTime(i,v){S.rem=times();S.rem[i]=v||DEF[i];save();draw()}
 const checks=()=>CHECKS.map((c,i)=>{const [h,m]=times()[i].split(':'),at=+h+m/60;return [c[0],at,at+2,c[3],c[4]]});
 async function calendar(){const say=t=>{$('cal').textContent=t},day=today().replace(/-/g,'');
 const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PokeFit//Reminders//EN',...CHECKS.flatMap(([meal,,,text],i)=>['BEGIN:VEVENT',`UID:pokefit-${meal}@pokefit`,`DTSTAMP:${day}T000000Z`,`DTSTART:${day}T${times()[i].replace(':','')}00`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:PokeFit: ${meal} check-in`,`DESCRIPTION:${text}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${text}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT']),'END:VCALENDAR',''].join('\r\n');
-try{const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='pokefit-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)
+try{const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='pokefit-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 say('Downloaded. Follow the steps below to add it.')}catch(e){say('The file wasn’t saved. Try again, or set phone alarms for these times.')}}
 function due(){const d=D(),h=new Date().getHours()+new Date().getMinutes()/60,g=goals(),o=[];if(Date.now()-(S.startAt||0)<18e5)return o;
 checks().forEach(([meal,at,end,,water])=>{if(h<at||h>=end)return;const food=!d.food.some(x=>x.meal==meal),drink=!(d.wAt>=at)&&d.water<g.water;
@@ -220,11 +224,6 @@ if(h>=21&&!d.read)o.push(['r','Your daily report is ready: '+score()+'/100. Open
 function check(){if(ob)return;if(tab=='Report'&&new Date().getHours()>=21){D().read=1;save()}const d=D(),o=due();$('nudge').innerHTML=tab=='Report'||tab=='Profile'?'':Object.entries(excess()).filter(x=>!(tab=='Food'&&x[0]=='Exercise')&&!(tab=='Exercise'&&x[0]=='Food')).map(x=>x[1]).map(t=>`<div class="hot" role="alert">⚠️ ${t}</div>`).join('')+o.map(x=>`<div role="status">${x[1]}</div>`).join('');
 o.forEach(([k,t])=>{if(!d.seen[k]){d.seen[k]=1;save();navigator.vibrate&&navigator.vibrate(200)}})}
 setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!ob&&!document.hidden&&tab!='Profile'&&tab!='Food'&&tab!='Exercise')draw()});if(S.p.h&&S.p.w&&S.p.age&&!S.onboarded){S.onboarded=1;S.startAt=Date.now()}if(!S.onboarded)ob='splash';draw();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PokeFit offline support unavailable:', err));
-  });
-}
+
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>

@@ -1,18 +1,22 @@
-PokeFit v5 – PWA package
+POKEFIT VERSION 6 – PWA PACKAGE
 
-Files:
-- index.html: latest PokeFit app supplied by the user, with generic browser calendar download.
-- manifest.webmanifest: installable PWA metadata.
-- sw.js: basic offline app-shell cache.
-- icons/: application icons.
+Contents
+- index.html: latest supplied PokeFit application, with standalone browser storage and PWA registration
+- manifest.webmanifest: installable PWA metadata
+- sw.js: basic app-shell offline cache
+- icons/: application icons
 
-Deploy:
-1. Upload the CONTENTS of this folder to the root of the existing GitHub repository.
-2. Replace index.html, manifest.webmanifest and sw.js when prompted.
-3. Upload the complete icons folder.
-4. Commit changes to the main branch.
-5. Wait for GitHub Pages to publish, then open https://weaverexperience-blip.github.io/pokefit/
+Publishing to the existing GitHub Pages repository
+1. Extract this ZIP.
+2. Open https://github.com/weaverexperience-blip/pokefit
+3. Choose Add file > Upload files.
+4. Upload the CONTENTS of this folder to the repository root (not the folder itself).
+5. Replace existing files, especially index.html, manifest.webmanifest and sw.js.
+6. Commit to main. Keep the icons folder and its contents.
+7. Wait for GitHub Pages to deploy, then open https://weaverexperience-blip.github.io/pokefit/.
 
-Data:
-This version uses localStorage key pokefit-v5 and does not import older PokeFit data.
-Data remains on each device/browser and is not synchronised.
+Data and privacy
+- Profile and tracking data are stored in browser localStorage under the existing key pokefit-v2, to preserve data already stored by the prior PokeFit release on the same browser/origin.
+- No cloud sync is used. Data does not automatically sync between devices.
+- Do not put personal health data in the public GitHub repository.
+- The app-shell cache is versioned v6. Browser storage is separate from the service-worker cache.
